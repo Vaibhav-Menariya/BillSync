@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BillSync – invoices and expenses</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#14201f;--mute:#5d6b69;--line:#dde3df;--brand:#0f4c46;--brand-ink:#fff;--amber:#e39a12;--amber-bg:#fdf0d4;--red:#b3361f;--red-bg:#fbe3dd;--green:#1d7a4b;--green-bg:#dcf1e5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#16201f;--ink:#e8efed;--mute:#93a3a0;--line:#26332f;--brand:#4bb5a6;--brand-ink:#06201c;--amber:#f0b440;--amber-bg:#3a2d10;--red:#f08b77;--red-bg:#3b1d17;--green:#6fcf9b;--green-bg:#15301f;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;display:flex;min-height:100vh;padding-top:env(safe-area-inset-top,0)}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.01em}
+nav{width:220px;flex:none;background:var(--brand);color:var(--brand-ink);padding:24px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav .logo{font:700 22px 'Bricolage Grotesque';padding:0 10px 18px}
+nav a{color:inherit;text-decoration:none;padding:9px 12px;border-radius:8px;opacity:.8;font-weight:500}
+nav a:hover{opacity:1}nav a.on{background:rgba(255,255,255,.16);opacity:1}
+@media(prefers-color-scheme:dark){nav a.on{background:rgba(0,0,0,.18)}}
+nav .foot{margin-top:auto;font-size:12px;opacity:.7;padding:0 10px}
+main{flex:1;min-width:0;padding:28px clamp(16px,4vw,44px) 60px;max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:30px}.top p{margin:2px 0 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:14px}
+.two{grid-template-columns:1.4fr 1fr}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.kpi small{color:var(--mute);display:block}.kpi b{font:700 26px 'Bricolage Grotesque';display:block;margin-top:2px}
+.card h3{font-size:16px;margin-bottom:12px}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}button.sm{padding:4px 10px;font-size:13px}
+button:hover{filter:brightness(.96)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}label input,label select{margin-top:4px;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:36px 16px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop.over,.drop:hover{border-color:var(--brand);background:var(--card)}.drop b{color:var(--ink);display:block;font-size:17px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--ink);padding:8px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.paid{background:var(--green-bg);color:var(--green)}.pending{background:var(--amber-bg);color:var(--amber)}.overdue{background:var(--red-bg);color:var(--red)}.demo{background:var(--line);color:var(--mute)}
+.bar{display:grid;grid-template-columns:96px 1fr 84px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:10px;background:var(--brand);border-radius:3px}.bar span:last-child{text-align:right}
+.warn{background:var(--amber-bg);color:var(--ink);border-left:4px solid var(--amber);padding:10px 12px;border-radius:6px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.row input,.row select{width:auto;min-width:150px}
+.tabs button{border-radius:99px}.tabs button.on{background:var(--ink);color:var(--bg)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:55vh;overflow:auto;margin-bottom:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:12px;white-space:pre-wrap}.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink)}.ai{background:var(--bg);border:1px solid var(--line)}
+.empty{color:var(--mute);padding:24px;text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}#toast.show{opacity:1}
+@media(max-width:760px){body{display:block;padding-bottom:64px}nav{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;flex-direction:row;padding:6px;z-index:5;gap:0;justify-content:space-around}nav .logo,nav .foot{display:none}nav a{padding:8px 6px;font-size:12px;text-align:center}main{padding-top:20px}.bar{grid-template-columns:78px 1fr 76px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav aria-label="Main">
+<div class="logo">BillSync</div>
+<a href="#dashboard">Dashboard</a><a href="#upload">Upload invoice</a><a href="#history">Invoices</a><a href="#payments">Payments</a><a href="#assistant">Assistant</a>
+<div class="foot">Upload. Understand. Organize.</div>
+</nav>
+<main id="main"></main><div id="toast" role="status"></div>
+<script>
+const KEY='billsync.v1',CATS=['Rent','Supplies','Electricity','Equipment','Operations','Travel','Other'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.toISOString().slice(0,10),today=()=>ds(new Date()),plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}),dmy=d=>d?d.split('-').reverse().join('/'):'—';
+const uid=()=>Math.random().toString(36).slice(2,10);
+function seed(){const m=(a,v,no,t,c,s,due)=>({id:uid(),vendor:v,number:no,date:plus(-a),due:plus(-a+due),total:t,tax:Math.round(t*.18/1.18),category:c,status:s,file:'',demo:true});
+return[m(5,'Sharma Stationers','SS-2291',3450,'Supplies','paid',15),m(12,'Rajasthan Power Dist.','RPD-8841',9820,'Electricity','paid',10),m(20,'City Mall Rentals','CMR-1102',28000,'Rent','paid',7),m(33,'Jaipur Office Hub','JOH-554',14500,'Equipment','paid',15),m(41,'Sharma Stationers','SS-2174',2890,'Supplies','paid',15),m(52,'Rajasthan Power Dist.','RPD-8702',10240,'Electricity','paid',10),m(62,'City Mall Rentals','CMR-1043',28000,'Rent','paid',7),m(2,'Pink City Logistics','PCL-778',6200,'Operations','pending',20),m(40,'Sharma Stationers','SS-2203',4100,'Supplies','pending',15),m(15,'Metro Cabs','MC-3391',1850,'Travel','pending',10)]}
+let inv=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))return r}catch(e){}return seed()})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(inv))}catch(e){}};
+const st=i=>i.status==='paid'?'paid':(i.due&&i.due<today()?'overdue':'pending');
+const sum=a=>a.reduce((s,i)=>s+Number(i.total||0),0);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)};
+const tag=i=>`<span class="tag ${st(i)}">${st(i)[0].toUpperCase()+st(i).slice(1)}</span>`;
+const group=(a,f)=>{const o={};a.forEach(i=>{const k=f(i);o[k]=(o[k]||0)+Number(i.total||0)});return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+const bars=(rows)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span><i style="width:${v/mx*100}%"></i></span><span>${inr(v)}</span></div>`).join(''):'<div class="empty">No data yet.</div>'};
+const head=(t,p,x='')=>`<div class="top"><div><h1>${t}</h1><p>${p}</p></div>${x}</div>`;
+const isOdd=i=>{const s=inv.filter(x=>x.category===i.category&&x.id!==i.id);return s.length>=3&&i.total>3*sum(s)/s.length};
+const demoNote=()=>inv.some(i=>i.demo)?'<span class="tag demo">Showing demo data</span>':'';
+
+const views={
+dashboard(){
+ const now=new Date(),ms=[];for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);ms.push([d.toISOString().slice(0,7),d.toLocaleString('en-IN',{month:'short'})])}
+ const mv=ms.map(([k,l])=>[l,sum(inv.filter(i=>i.date.startsWith(k)))]);
+ const open=inv.filter(i=>st(i)!=='paid'),od=inv.filter(i=>st(i)==='overdue');
+ const mx=Math.max(1,...mv.map(m=>m[1])),W=100/mv.length;
+ const chart=`<svg viewBox="0 0 600 190" width="100%" role="img" aria-label="Monthly spending">${mv.map((m,i)=>{const h=m[1]/mx*130,x=i*100+20;return`<rect x="${x}" y="${150-h}" width="60" height="${h}" rx="3" fill="var(--brand)"/><text x="${x+30}" y="170" text-anchor="middle" font-size="13" fill="var(--mute)">${m[0]}</text><text x="${x+30}" y="${144-h}" text-anchor="middle" font-size="12" fill="var(--ink)">${m[1]?'₹'+Math.round(m[1]/1000)+'k':''}</text>`}).join('')}</svg>`;
+ return head('Dashboard','Where your money went, from saved invoices.',demoNote())+
+ `<div class="grid kpis"><div class="card kpi"><small>Total expenses</small><b>${inr(sum(inv))}</b></div><div class="card kpi"><small>Invoices saved</small><b>${inv.length}</b></div><div class="card kpi"><small>Waiting to be paid</small><b>${inr(sum(open))}</b></div><div class="card kpi"><small>Overdue invoices</small><b style="color:${od.length?'var(--red)':'inherit'}">${od.length}</b></div></div>
+ <div class="grid two"><div class="card"><h3>Spending, last 6 months</h3>${chart}</div><div class="card"><h3>By category</h3>${bars(group(inv,i=>i.category).slice(0,7))}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Top vendors</h3>${bars(group(inv,i=>i.vendor).slice(0,5))}</div>`},
+
+upload(){
+ const f=(k,l,t='text',v='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(v)}" ${k==='total'||k==='tax'?'step="0.01" min="0"':''}></label>`;
+ const d=window.draft||{};
+ return head('Upload invoice','Add a PDF or image. AI reads it, you check it, then save.')+
+ `<div class="card"><div class="drop" id="drop" tabindex="0" role="button"><b>Drop an invoice here, or click to choose</b>PDF, JPG or PNG. Keep PDFs under 3 MB.</div><input type="file" id="file" accept="application/pdf,image/*" hidden><div id="status"></div></div>
+ <form class="card" id="form" style="margin-top:14px"><h3>Invoice details</h3><p style="margin-top:-6px;color:var(--mute)">Check each value against the invoice. You can also fill this in by hand.</p>
+ <div class="form">${f('vendor','Vendor',  'text',d.vendor)}${f('number','Invoice number','text',d.number)}${f('date','Invoice date','date',d.date)}${f('due','Due date','date',d.due)}${f('total','Total amount (₹)','number',d.total)}${f('tax','Tax / GST (₹)','number',d.tax)}
+ <label>Category<select name="category">${CATS.map(c=>`<option ${c===d.category?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label>Payment status<select name="status"><option value="pending">Pending</option><option value="paid">Paid</option></select></label></div>
+ <div id="dup"></div><div class="row" style="margin-top:16px"><button class="pri" type="submit">Save invoice</button><button type="button" id="clear">Clear form</button></div></form>`},
+
+history(){
+ return head('Invoices','Search and filter every saved invoice.','<button id="csv">Export CSV</button>')+
+ `<div class="card"><div class="row" style="margin-bottom:12px"><input id="q" type="search" placeholder="Search vendor or invoice number"><select id="fc"><option value="">All categories</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><select id="fs"><option value="">All statuses</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="overdue">Overdue</option></select><input id="fd" type="month" aria-label="Month"></div><div class="tw" id="list"></div></div>`},
+
+payments(){
+ const soon=inv.filter(i=>st(i)==='pending'&&i.due<=plus(7)),od=inv.filter(i=>st(i)==='overdue');
+ return head('Payments','Track what is paid, pending and overdue.')+
+ (od.length?`<div class="warn"><b>${od.length} overdue:</b> ${od.map(i=>esc(i.vendor)+' ('+inr(i.total)+')').join(', ')}. Pay these first.</div>`:'')+
+ (soon.length?`<div class="warn"><b>Due within 7 days:</b> ${soon.map(i=>esc(i.vendor)+' on '+dmy(i.due)).join(', ')}.</div>`:'')+
+ `<div class="card"><div class="row tabs" style="margin-bottom:12px">${['all','pending','overdue','paid'].map(t=>`<button data-t="${t}" class="${t===(window.ptab||'all')?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><div class="tw" id="list"></div></div>`},
+
+assistant(){
+ return head('Assistant','Ask about your invoices. Answers come from your saved records.')+
+ `<div class="card"><div class="chat" id="chat">${(window.msgs||[{r:'ai',t:'Ask me something like “How much did I spend on supplies?” or “Which invoices are overdue?”'}]).map(m=>`<div class="msg ${m.r==='me'?'me':'ai'}">${esc(m.t)}</div>`).join('')}</div><form class="row" id="cf"><input id="cq" style="flex:1;min-width:200px" placeholder="Type your question" autocomplete="off"><button class="pri">Ask</button></form></div>`}
+};
+
+function rows(list,acts){return list.length?`<table><thead><tr><th>Vendor</th><th>Invoice</th><th>Date</th><th>Due</th><th>Category</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map(i=>`<tr><td>${esc(i.vendor)}${i.demo?' <span class="tag demo">Demo</span>':''}${isOdd(i)?' <span class="tag overdue" title="Much higher than usual for this category">Unusual amount</span>':''}</td><td>${esc(i.number)}</td><td>${dmy(i.date)}</td><td>${dmy(i.due)}</td><td>${esc(i.category)}</td><td class="n">${inr(i.total)}</td><td>${tag(i)}</td><td class="n">${acts(i)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No invoices match. Upload one to get started.</div>'}
+const acts=i=>`${st(i)!=='paid'?`<button class="sm" data-pay="${i.id}">Mark paid</button> `:''}<button class="sm" data-del="${i.id}" aria-label="Delete invoice">Delete</button>`;
+function bindList(fn){const l=$('#list');l.onclick=e=>{const p=e.target.dataset.pay,d=e.target.dataset.del;if(p){inv.find(i=>i.id===p).status='paid';save();toast('Marked as paid');fn()}if(d&&confirm('Delete this invoice?')){inv=inv.filter(i=>i.id!==d);save();toast('Invoice deleted');fn()}}}
+
+const binders={
+upload(){
+ const drop=$('#drop'),file=$('#file'),form=$('#form'),stat=$('#status');
+ drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0])};
+ file.onchange=()=>file.files[0]&&handle(file.files[0]);
+ const val=n=>form.elements[n].value;
+ async function handle(f){
+  window.fileName=f.name;stat.innerHTML='<div class="warn">Reading '+esc(f.name)+'…</div>';
+  try{
+   let data,mime=f.type;
+   if(mime==='application/pdf'){if(f.size>3e6)throw new Error('This PDF is over 3 MB. Compress it or upload a photo of it.');data=await b64(f)}
+   else if(mime.startsWith('image/')){const r=await shrink(f);data=r;mime='image/jpeg'}
+   else throw new Error('Unsupported file. Choose a PDF, JPG or PNG.');
+   const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,mime})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error||'Extraction failed');
+   const set=(n,v)=>{if(v!=null&&v!=='')form.elements[n].value=v};
+   set('vendor',j.vendor);set('number',j.invoice_number);set('date',j.invoice_date);set('due',j.due_date);set('total',j.total_amount);set('tax',j.tax_amount);
+   if(CATS.includes(j.category))set('category',j.category);
+   stat.innerHTML='<div class="warn">Done. Check every field against the invoice before saving.</div>';
+  }catch(e){stat.innerHTML='<div class="warn" style="border-color:var(--red)"><b>Could not read this invoice automatically.</b> '+esc(e.message)+' Fill in the details below by hand.</div>'}
+ }
+ form.oninput=()=>{const v=val('vendor').trim().toLowerCase(),n=val('number').trim().toLowerCase(),t=+val('total'),d=val('date');
+  const dup=inv.find(i=>i.vendor.toLowerCase()===v&&v&&(i.number.toLowerCase()===n&&n||(+i.total===t&&i.date===d)));
+  $('#dup').innerHTML=dup?`<div class="warn"><b>Possible duplicate:</b> ${esc(dup.vendor)} ${esc(dup.number)} for ${inr(dup.total)} is already saved.</div>`:''};
+ form.onsubmit=e=>{e.preventDefault();
+  if(!val('vendor').trim()||!(+val('total')>0)||!val('date'))return toast('Add vendor, date and a total above 0');
+  inv.unshift({id:uid(),vendor:val('vendor').trim(),number:val('number').trim()||'—',date:val('date'),due:val('due')||val('date'),total:+val('total'),tax:+val('tax')||0,category:val('category'),status:val('status'),file:window.fileName||'',demo:false});
+  save();window.fileName='';toast('Invoice saved');location.hash='history'};
+ $('#clear').onclick=()=>{form.reset();stat.innerHTML='';$('#dup').innerHTML=''};
+},
+history(){
+ const draw=()=>{const q=$('#q').value.toLowerCase(),c=$('#fc').value,s=$('#fs').value,m=$('#fd').value;
+  $('#list').innerHTML=rows(inv.filter(i=>(!q||(i.vendor+' '+i.number).toLowerCase().includes(q))&&(!c||i.category===c)&&(!s||st(i)===s)&&(!m||i.date.startsWith(m))).sort((a,b)=>b.date.localeCompare(a.date)),acts)};
+ ['q','fc','fs','fd'].forEach(id=>$('#'+id).oninput=draw);draw();bindList(()=>{draw()});
+ $('#csv').onclick=()=>{const h=['Invoice number','Vendor','Date','Due date','Total','Tax','Category','Status'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[h.map(q).join(','),...inv.map(i=>[i.number,i.vendor,i.date,i.due,i.total,i.tax,i.category,st(i)].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='billsync-invoices.csv';a.click()};
+},
+payments(){
+ const draw=()=>{const t=window.ptab||'all';$('#list').innerHTML=rows(inv.filter(i=>t==='all'||st(i)===t).sort((a,b)=>(a.due||'').localeCompare(b.due||'')),acts)};
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{window.ptab=b.dataset.t;render()});
+ draw();bindList(render)},
+assistant(){
+ const chat=$('#chat');chat.scrollTop=chat.scrollHeight;
+ $('#cf').onsubmit=async e=>{e.preventDefault();const q=$('#cq').value.trim();if(!q)return;window.msgs=window.msgs||[{r:'ai',t:'Ask me something like “How much did I spend on supplies?”'}];
+  window.msgs.push({r:'me',t:q},{r:'ai',t:'Looking at your records…'});render();
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,today:today(),records:inv.map(i=>({vendor:i.vendor,number:i.number,date:i.date,due:i.due,total:i.total,tax:i.tax,category:i.category,status:st(i)}))})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error);window.msgs.pop();window.msgs.push({r:'ai',t:j.answer})}
+  catch(err){window.msgs.pop();window.msgs.push({r:'ai',t:'The assistant is not available: '+err.message})}
+  render()}}
+};
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(new Error('Could not read the file.'));r.readAsDataURL(f)});
+const shrink=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>rej(new Error('Could not open this image.'));im.src=URL.createObjectURL(f)});
+function render(){const v=(location.hash.slice(1)||'dashboard');const k=views[v]?v:'dashboard';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
+ $('#main').innerHTML=views[k]();(binders[k]||(()=>{}))()}
+addEventListener('hashchange',()=>{window.draft=null;render();scrollTo(0,0)});render();
+</script></body></html>
